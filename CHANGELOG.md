@@ -2,6 +2,11 @@
 
 All notable changes to this site. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [SemVer](https://semver.org/).
 
+## [1.38.0] - 2026-11-30
+
+### Added
+- `/imagine/`: a gallery of 2:3 image cards (2 columns on phones, 3 wider). Each item has its own page with the image, a full-size download, an optional prompt with a copy button, an optional external download (zip, PDF, R2) and three more images. Content collection `imagine` (`src/content/imagine/`), `ImageObject` structured data, sitemap entries, IndexNow submission, `g i` shortcut. The header link appears once the first item is published. Writing guide in `docs/CONTENT.md`.
+
 ## [1.37.0] - 2026-11-26
 
 ### Added

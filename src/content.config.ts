@@ -30,4 +30,25 @@ const blog = defineCollection({
     }),
 });
 
-export const collections = { blog };
+// /imagine/: a gallery of 2:3 images that visitors open and download (a post elsewhere links to one item's page).
+const imagine = defineCollection({
+  loader: glob({ pattern: "*.md", base: "./src/content/imagine" }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      description: z.string(),
+      date: z.coerce.date(),
+      // Portrait 2:3 (e.g. 1024×1536), path relative to the file: ./images/my-image.jpg. Also the default download.
+      image: image(),
+      imageAlt: z.string().min(1, "imageAlt is required: describe the image for screen readers"),
+      tags: z.array(z.string()).default([]),
+      // Text shown with a copy button, e.g. the prompt that made the image.
+      prompt: z.string().optional(),
+      // Something else to download instead of the image (a zip, a PDF, a file on R2 or Drive).
+      download: z.url().optional(),
+      downloadLabel: z.string().optional(),
+      draft: z.boolean().default(false),
+    }),
+});
+
+export const collections = { blog, imagine };

@@ -1,0 +1,50 @@
+---
+import { Image } from "astro:assets";
+import Layout from "../../layouts/Layout.astro";
+import { getImagine } from "../../lib/posts";
+
+const items = await getImagine();
+const description = "Free images to download: wallpapers and AI art in a 2:3 portrait size. Open one to see the prompt and get the full-size file.";
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: "Imagine",
+    description,
+    url: new URL("/imagine/", Astro.site).href,
+    mainEntity: {
+      "@type": "ItemList",
+      itemListElement: items.map((x, i) => ({ "@type": "ListItem", position: i + 1, name: x.data.title, url: new URL(`/imagine/${x.id}/`, Astro.site).href })),
+    },
+  },
+];
+---
+<Layout title="Imagine: Free Images to Download · Harindu Jayakody" description={description} jsonLd={jsonLd}>
+  <div class="flex flex-col gap-10">
+    <header class="flex flex-col gap-3">
+      <p class="rise font-mono text-sm text-primary">$ /imagine</p>
+      <h1 class="rise text-4xl font-semibold sm:text-5xl" style="--d:80ms">Imagine</h1>
+      <p class="rise max-w-xl text-muted-foreground" style="--d:160ms">Images I make and share. Open one to see how it was made and download the full-size file, free.</p>
+    </header>
+
+    {items.length > 0 ? (
+      <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+        {items.map((x, i) => (
+          <li class="reveal group relative overflow-hidden rounded-xl border bg-card">
+            <Image src={x.data.image} alt={x.data.imageAlt} widths={[240, 360, 480]} sizes="(min-width: 640px) 240px, 50vw"
+              loading={i < 6 ? "eager" : "lazy"} class="aspect-[2/3] w-full object-cover transition duration-500 group-hover:scale-[1.03]" />
+            <div class="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 bg-gradient-to-t from-black/80 via-black/30 to-transparent p-3 pt-12">
+              <h2 class="text-sm font-semibold leading-snug text-white">
+                {/* stretched link: the whole card opens the image page */}
+                <a href={`/imagine/${x.id}/`} class="after:absolute after:inset-0 after:rounded-xl after:ring-primary/60 after:transition group-hover:after:ring-2 focus-visible:outline-none focus-visible:after:ring-[3px]">{x.data.title}</a>
+              </h2>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 text-white/80 transition group-hover:text-primary" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14" /></svg>
+            </div>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p class="rounded-xl border bg-card/50 p-5 text-sm text-muted-foreground">Nothing here yet. The first images are on their way.</p>
+    )}
+  </div>
+</Layout>

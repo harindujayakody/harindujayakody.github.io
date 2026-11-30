@@ -93,6 +93,23 @@ Use fenced blocks with a language: ```` ```powershell ````. Highlighting uses th
 
 Tool pages live in `src/pages/free-tools/<name>.astro` (or a folder for multi-page tools) and are listed from `src/data/free-tools.ts` (slug, name, href, description, tags, `updated` date, optional source repo and blog post). The `slug` also names the share card (`/og/free-tools/<slug>.png`); bump `updated` when the tool changes, since the sitemap uses it as `lastmod`. HTTP status code texts are in `src/data/http-status-codes.ts`. To embed the NIC decoder in a post, put `<div data-nic-decoder></div>` on its own line in the Markdown; the post page loads the widget script only when it finds that. Pages that handle anything sensitive should pass a strict `csp` to `Layout` (see `2fa-online.astro`) and keep user input in memory only.
 
+## Imagine (`/imagine/`)
+
+A gallery of 2:3 portrait images that visitors open and download. Each item is a Markdown file in `src/content/imagine/<slug>.md` with its image in `src/content/imagine/images/`, and gets a page at `/imagine/<slug>/` (the link to share in a post or on Pinterest). Copy `sample-mint-nebula.md` (a draft, so it only shows in `npm run dev`) to start.
+
+| Field | Required | Notes |
+|---|---|---|
+| `title`, `description`, `date` | yes | As for posts |
+| `image` | yes | Portrait 2:3, e.g. 1024×1536, `./images/<file>`. The download button gives the full-size file |
+| `imageAlt` | yes | What the image shows, for screen readers |
+| `tags` | no | Shown on the page |
+| `prompt` | no | Shown with a copy button, e.g. the prompt that made the image |
+| `download` | no | A URL to download instead of the image (zip, PDF, a file on R2 or Drive). The image stays available as "Image only" |
+| `downloadLabel` | no | Text for that button, default "Download" |
+| `draft` | no | `true` = dev only |
+
+The `imagine` link appears in the header (640px and wider) once there is a published item; `g i` jumps there. Large files belong on R2 or similar, linked with `download`, rather than in the repo.
+
 ## Projects & Tools
 
 `src/data/projects.ts`. Each item:

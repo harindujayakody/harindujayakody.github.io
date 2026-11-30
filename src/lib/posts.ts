@@ -66,3 +66,9 @@ export const postMarkdown = (p: Post, site: URL, all: Post[] = []) => {
 
 ${(p.body ?? "").trim()}`;
 };
+
+export type ImagineItem = CollectionEntry<"imagine">;
+
+// /imagine/ gallery items, newest first. Drafts only in `npm run dev`, like posts.
+export const getImagine = async () =>
+  (await getCollection("imagine", (p) => import.meta.env.DEV || !p.data.draft)).sort((a, b) => +b.data.date - +a.data.date);

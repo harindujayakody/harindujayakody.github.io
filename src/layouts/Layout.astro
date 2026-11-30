@@ -9,7 +9,7 @@ import inter from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff
 import { version } from "../../package.json";
 import Kofi from "../components/Kofi.astro";
 import { votesApi } from "../data/votes";
-import { getPosts } from "../lib/posts";
+import { getPosts, getImagine } from "../lib/posts";
 
 const {
   title = "Harindu Jayakody",
@@ -53,6 +53,8 @@ const nav = [
   { href: "/blog/", label: "blog" },
   { href: "/free-tools/", label: "tools" },
   { href: "/projects/", label: "projects" },
+  // Shown once /imagine/ has a published item; hidden below 640px like timeline.
+  ...((await getImagine()).length ? [{ href: "/imagine/", label: "imagine", desktopOnly: true }] : []),
   // Hidden below 640px so the header fits a 360px phone; still linked from the home page and via "g t".
   { href: "/timeline/", label: "timeline", desktopOnly: true },
 ];

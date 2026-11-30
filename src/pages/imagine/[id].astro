@@ -1,0 +1,133 @@
+---
+import { render } from "astro:content";
+import { Image, getImage } from "astro:assets";
+import Layout from "../../layouts/Layout.astro";
+import { getImagine, fmtDate, type ImagineItem } from "../../lib/posts";
+
+export async function getStaticPaths() {
+  const items = await getImagine();
+  return items.map((item) => ({ params: { id: item.id }, props: { item, more: items.filter((x) => x.id !== item.id).slice(0, 3) } }));
+}
+
+const { item, more }: { item: ImagineItem; more: ImagineItem[] } = Astro.props;
+const d = item.data;
+const { Content } = await render(item);
+// The download is the full-size file; the page itself shows optimised WebP.
+const ext = d.image.format === "png" ? "png" : "jpg";
+const original = await getImage({ src: d.image, width: d.image.width, format: ext, quality: 95 });
+const share = await getImage({ src: d.image, width: 800, format: "jpg" });
+const url = new URL(`/imagine/${item.id}/`, Astro.site).href;
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "ImageObject",
+    name: d.title,
+    description: d.description,
+    url,
+    contentUrl: new URL(original.src, Astro.site).href,
+    thumbnailUrl: new URL(share.src, Astro.site).href,
+    width: d.image.width,
+    height: d.image.height,
+    datePublished: d.date.toISOString(),
+    keywords: d.tags.join(", "),
+    creator: { "@type": "Person", name: "Harindu Jayakody" },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { name: "Home", item: "/" },
+      { name: "Imagine", item: "/imagine/" },
+      { name: d.title, item: `/imagine/${item.id}/` },
+    ].map((b, i) => ({ "@type": "ListItem", position: i + 1, name: b.name, item: new URL(b.item, Astro.site).href })),
+  },
+];
+---
+<Layout title={`${d.title} · Imagine · Harindu Jayakody`} description={d.description} image={share.src} jsonLd={jsonLd} published={d.date}>
+  <article class="flex flex-col gap-8">
+    <nav aria-label="Breadcrumb" class="rise flex items-center gap-1.5 font-mono text-sm text-muted-foreground">
+      <a href="/imagine/" class="hover:text-primary">imagine</a>
+      <span>/</span>
+      <span class="truncate text-primary">{item.id}</span>
+    </nav>
+
+    <div class="grid gap-8 sm:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] sm:items-start">
+      <Image src={d.image} alt={d.imageAlt} widths={[360, 540, 720]} sizes="(min-width: 640px) 330px, 100vw"
+        loading="eager" fetchpriority="high" class="rise aspect-[2/3] w-full rounded-xl border object-cover" style="--d:80ms" />
+
+      <div class="rise flex flex-col gap-5" style="--d:160ms">
+        <div class="flex flex-col gap-2">
+          <h1 class="text-3xl font-semibold leading-tight sm:text-4xl">{d.title}</h1>
+          <p class="font-mono text-xs text-muted-foreground">
+            <time datetime={d.date.toISOString()}>{fmtDate(d.date)}</time> · {d.image.width}×{d.image.height}
+          </p>
+        </div>
+        <p class="leading-relaxed text-muted-foreground">{d.description}</p>
+
+        <div class="flex flex-wrap gap-2">
+          {d.download ? (
+            <a href={d.download} target="_blank" rel="noopener"
+              class="inline-flex h-10 items-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14" /></svg>
+              {d.downloadLabel ?? "Download"}
+            </a>
+          ) : null}
+          <a href={original.src} download={`${item.id}.${ext}`}
+            class:list={[
+              "inline-flex h-10 items-center gap-2 rounded-md px-4 text-sm transition focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
+              d.download ? "border hover:border-primary/50 hover:text-primary" : "bg-primary font-medium text-primary-foreground hover:bg-primary/90",
+            ]}>
+            {!d.download && <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14" /></svg>}
+            {d.download ? "Image only" : `Download ${ext.toUpperCase()}`}
+          </a>
+        </div>
+
+        {d.prompt && (
+          <div class="flex flex-col gap-2 rounded-xl border bg-card/60 p-4">
+            <div class="flex items-center justify-between gap-2 font-mono text-xs text-muted-foreground">
+              <span>prompt</span>
+              <button type="button" data-copy-prompt class="rounded px-1.5 py-0.5 hover:text-primary" aria-live="polite">copy</button>
+            </div>
+            <p data-prompt class="font-mono text-sm leading-relaxed">{d.prompt}</p>
+          </div>
+        )}
+
+        {d.tags.length > 0 && (
+          <div class="flex flex-wrap gap-1.5">
+            {d.tags.map((t) => <span class="rounded-md bg-secondary px-2 py-0.5 font-mono text-xs text-muted-foreground">#{t}</span>)}
+          </div>
+        )}
+
+        {item.body?.trim() && <div class="prose"><Content /></div>}
+      </div>
+    </div>
+  </article>
+
+  {more.length > 0 && (
+    <section class="mt-20 flex flex-col gap-5">
+      <h2 class="reveal font-mono text-sm text-muted-foreground">$ ls ../imagine</h2>
+      <ul class="grid grid-cols-3 gap-3 sm:gap-4">
+        {more.map((x) => (
+          <li class="reveal group relative overflow-hidden rounded-xl border bg-card">
+            <Image src={x.data.image} alt="" widths={[240, 360]} sizes="(min-width: 640px) 240px, 33vw" loading="lazy"
+              class="aspect-[2/3] w-full object-cover transition duration-500 group-hover:scale-[1.03]" />
+            <a href={`/imagine/${x.id}/`} class="absolute inset-0 rounded-xl ring-primary/60 transition hover:ring-2 focus-visible:outline-none focus-visible:ring-[3px]"><span class="sr-only">{x.data.title}</span></a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  {d.prompt && (
+    <script is:inline>
+      document.querySelector("[data-copy-prompt]")?.addEventListener("click", async (e) => {
+        const btn = e.currentTarget;
+        try {
+          await navigator.clipboard.writeText(document.querySelector("[data-prompt]").textContent);
+          btn.textContent = "copied";
+        } catch { btn.textContent = "press Ctrl+C"; }
+        setTimeout(() => (btn.textContent = "copy"), 1500);
+      });
+    </script>
+  )}
+</Layout>

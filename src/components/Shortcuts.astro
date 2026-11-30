@@ -6,6 +6,7 @@ const rows = [
   { keys: ["g", "b"], what: "Go to blog" },
   { keys: ["g", "p"], what: "Go to projects" },
   { keys: ["g", "t"], what: "Go to timeline" },
+  { keys: ["g", "i"], what: "Go to imagine" },
   { keys: ["?"], what: "Show this help" },
   { keys: ["esc"], what: "Close search or help" },
 ];
@@ -34,7 +35,7 @@ const rows = [
 
 <script>
   const help = document.getElementById("shortcuts-dialog") as HTMLDialogElement;
-  const routes: Record<string, string> = { h: "/", b: "/blog/", p: "/projects/", t: "/timeline/" };
+  const routes: Record<string, string> = { h: "/", b: "/blog/", p: "/projects/", t: "/timeline/", i: "/imagine/" };
   const openSearch = () => document.dispatchEvent(new Event("search:open"));
 
   let gAt = 0;

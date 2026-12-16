@@ -2,6 +2,11 @@
 
 All notable changes to this site. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [SemVer](https://semver.org/).
 
+## [1.39.0] - 2026-12-16
+
+### Added
+- Privacy Policy and Terms of Service pages for the Sri Lankan License Superapp (Android) at `/apps/slls/privacy-policy.html` and `/apps/slls/terms-of-service.html`. Two self-contained static pages in `public/apps/slls/`, copied as they are from the app's `docs` folder.
+
 ## [1.38.0] - 2026-11-30
 
 ### Added
